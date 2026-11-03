@@ -1,5 +1,12 @@
 services:
-  bazarv1:
+  frontend:
+    build: front
+    ports:
+      - "80:80"
+    restart: always
+    depends_on:
+      - backend
+  backend:
     build: BazarV1
     mem_limit: 512m
     ports:
