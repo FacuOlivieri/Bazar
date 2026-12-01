@@ -24,3 +24,37 @@ jobs:
 
       - name: Compilar y testear
         run: mvn -B package
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: BazarV1/target/BazarV1.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: BazarV1/target
+
+      - name: Entrar a GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Construir y subir las imagenes
+        run: |
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          docker build -t "$registry/bazar-back:$GITHUB_SHA" BazarV1
+          docker build -t "$registry/bazar-front:$GITHUB_SHA" front
+          docker push "$registry/bazar-back:$GITHUB_SHA"
+          docker push "$registry/bazar-front:$GITHUB_SHA"
