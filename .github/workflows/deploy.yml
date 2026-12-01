@@ -58,3 +58,58 @@ jobs:
           docker build -t "$registry/bazar-front:$GITHUB_SHA" front
           docker push "$registry/bazar-back:$GITHUB_SHA"
           docker push "$registry/bazar-front:$GITHUB_SHA"
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    # Un solo deploy a la vez: el siguiente espera su turno
+    concurrency:
+      group: produccion
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Preparar SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          # tr quita los saltos de linea de Windows que puedan venir al pegar el secreto
+          (umask 077; printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy)
+          printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n' \
+            "$VPS_HOST" "$VPS_PORT" "$VPS_USER" > ~/.ssh/config
+
+      - name: Copiar el compose al VPS
+        run: scp docker-compose.yml vps:/opt/bazar/docker-compose.yml
+
+      - name: Entrar a GHCR desde el VPS
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | ssh vps "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin"
+
+      - name: Descargar y levantar
+        run: |
+          ssh vps "cd /opt/bazar && export TAG=$GITHUB_SHA && docker compose pull && docker compose up -d --no-build --wait"
+
+      - name: Comprobar que el back responde
+        run: |
+          # Un 502 significa que nginx esta arriba pero el back todavia no
+          ssh vps 'for i in $(seq 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://localhost/auth/login)
+            [ "$code" -ge 200 ] && [ "$code" -lt 500 ] && echo "OK ($code)" && exit 0
+            sleep 3
+          done
+          echo "El back no responde (ultimo codigo: $code)"
+          cd /opt/bazar && docker compose logs --tail 50 backend
+          exit 1'
+
+      - name: Cerrar sesion en GHCR
+        if: always()
+        run: ssh vps "docker logout ghcr.io"

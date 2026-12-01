@@ -1,5 +1,9 @@
+# DB_PASSWORD, PRIVATE_SEC_KEY y ADMIN_PASSWORD salen de un archivo .env junto a este compose (no va a git).
+name: bazar
+
 services:
   frontend:
+    image: ghcr.io/facuolivieri/bazar-front:${TAG:-local}
     build: front
     ports:
       - "80:80"
@@ -7,30 +11,34 @@ services:
     depends_on:
       - backend
   backend:
+    image: ghcr.io/facuolivieri/bazar-back:${TAG:-local}
     build: BazarV1
     mem_limit: 512m
-    ports:
-      - "8080:8080"
     environment:
       DB_URL: jdbc:mysql://bazar_db:3306/bazar_db_docker?allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&useSSL=false
       DB_USER: root
-      DB_PASSWORD: 1234
+      DB_PASSWORD: ${DB_PASSWORD}
       USER_SEC: BAZAR-SEC
-      PRIVATE_SEC_KEY: 3bbed6c0789e25af068d2aa440c4b697c68ee9a1f59ace3daf29cffcdaa63c87
+      PRIVATE_SEC_KEY: ${PRIVATE_SEC_KEY}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     restart: always
     depends_on:
       bazar_db:
         condition: service_healthy
   bazar_db:
     image: mysql:8.0.33
-    ports:
-      - "3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_PASSWORD: 1234
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: bazar_db_docker
+    volumes:
+      - db_data:/var/lib/mysql
     restart: always
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      # 127.0.0.1 fuerza TCP: el MySQL temporal del primer arranque no lo escucha
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
       timeout: 10s
       retries: 10
+
+volumes:
+  db_data:
