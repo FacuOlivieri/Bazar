@@ -1,370 +1,216 @@
 <div align="center">
 
-# 📦 BAZAR
+# BAZAR
 
-### El mostrador, el stock y la caja del bazar de barrio, en una sola pantalla
-
-*Manual de uso*
+### Vender con rapidez, controlar el stock y conocer el resultado del día.
+**Sistema de gestión desarrollado a medida para un bazar de barrio.**
 
 [![Bazar CD](https://github.com/FacuOlivieri/Bazar/actions/workflows/deploy.yml/badge.svg)](https://github.com/FacuOlivieri/Bazar/actions/workflows/deploy.yml)
+![Java](https://img.shields.io/badge/Java-21-1d1a17?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-![Java](https://img.shields.io/badge/Java-21-1d1a17?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-
-[🚀 Arrancar](#-arranque-rápido) · [📖 Manual](#-manual-de-uso) · [⌨️ Atajos](#️-atajos-de-teclado) · [🔌 API](#-api-rest) · [🛠️ Desarrollo](#️-desarrollo-local) · [🆘 Ayuda](#-problemas-frecuentes)
+[Probar la demo](#probar-la-demo) · [El problema](#el-problema) · [Un día en el bazar](#un-día-en-el-bazar) · [Pantallas](#pantallas) · [Roles y permisos](#roles-y-permisos) · [Detrás de escena](#detrás-de-escena)
 
 </div>
 
 ---
 
-## ✨ ¿Qué es?
+## Probar la demo
 
-**Bazar** es un sistema de gestión interna para un bazar de barrio: cientos de artículos chicos y variados, un mostrador con un cliente esperando y la necesidad de saber qué reponer.
+El sistema se encuentra publicado y puede utilizarse directamente desde el navegador, sin instalar nada.
 
-| | Pantalla | Para qué sirve |
-|:-:|---|---|
-| 🛒 | **Mostrador** | Buscar, armar el ticket, aplicar un cupón y cobrar |
-| 📦 | **Productos y stock** | Catálogo, precios y pedido al proveedor por marca |
-| 👥 | **Clientes** | La libreta de clientes: DNI, teléfono, email y dirección |
-| 🎟️ | **Cupones** | Descuentos porcentuales de un solo uso |
-| 🧾 | **Ventas** | Historial con filtros por cliente y fecha |
-| 🔐 | **Administración** | Usuarios, roles y permisos |
+**Dirección:** [http://129.121.34.54/login](http://129.121.34.54/login)
 
----
+| Perfil | Usuario | Contraseña | Acceso |
+|---|---|---|---|
+| **Empleado** | `empleado` | `12345678` | Mostrador, productos (solo lectura), clientes, cupones y ventas |
 
-## 🚀 Arranque rápido
+Las pantallas del perfil de administrador (dueño) se muestran en las capturas de la sección [Pantallas](#pantallas).
 
-**Necesitás:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) encendido y **Java 21**.
+**Recorrido sugerido (cinco minutos):**
 
-**1. Cloná el repositorio**
-
-```bash
-git clone https://github.com/FacuOlivieri/Bazar.git
-cd Bazar
-```
-
-**2. Creá un archivo `.env`** en la raíz, al lado de `docker-compose.yml`:
-
-```env
-DB_PASSWORD=elegi-una-clave-para-mysql
-PRIVATE_SEC_KEY=una-cadena-larga-y-aleatoria-para-firmar-tokens
-ADMIN_PASSWORD=la-clave-del-usuario-admin
-```
-
-> [!IMPORTANT]
-> Completá las tres variables antes del primer arranque. El `.env` ya está ignorado por git: no lo subas.
-
-**3. Compilá el back y levantá todo**
-
-```bash
-cd BazarV1
-sh mvnw package          # Windows (PowerShell): .\mvnw.cmd package
-cd ..
-docker compose up -d --build
-```
-
-**4. Entrá a <http://localhost>** con el usuario `admin` y la contraseña que pusiste en `ADMIN_PASSWORD`. 🎉
-
-El primer arranque tarda un poco más: MySQL se inicializa antes de que suba el back.
-
-Para apagar: `docker compose down` (los datos quedan guardados).
+1. Iniciar sesión con el usuario indicado.
+2. En **Productos**, observar el stock y los sellos «Reponer».
+3. En **Mostrador**, buscar un producto, agregarlo al ticket, elegir un cliente y presionar **Cobrar**. Si aún no hay clientes cargados, se crean en **Clientes**.
+4. En **Ventas**, abrir la operación recién registrada y revisar su ticket.
+5. En **Productos**, comprobar que el stock del artículo vendido disminuyó.
 
 ---
 
-## 📖 Manual de uso
+## El problema
 
-### 🏁 La primera vez
+Un bazar de barrio vende cientos de artículos pequeños y de bajo precio: ollas, esponjas, cuadernos, baldes. Con un cliente esperando en el mostrador, el dueño y los empleados necesitan resolver tres situaciones habituales:
 
-El sistema arranca vacío, con el usuario `admin` y los roles `ADMIN` y `EMPLEADO`. Antes de la primera venta:
-
-1. **Cargá productos** en *Productos* (`F3`).
-2. **Cargá al menos un cliente** en *Clientes* (`F4`). Toda venta necesita uno.
-3. **Creá los usuarios del local** en *Usuarios*, cada uno con su rol.
-
-### 🔑 Ingresar
-
-Escribí usuario y contraseña. La sesión dura **30 minutos**; al vencer, volvés al login con el aviso «Tu sesión venció».
-
-¿Olvidaste la contraseña? Pedile a un administrador que te asigne una nueva.
-
-### 🛒 Mostrador: cobrar una venta
-
-El mostrador es la pantalla principal (`F1`).
-
-| Paso | Qué hacés |
-|:-:|---|
-| **1** | Apretá `F2` y buscá por **nombre o marca** |
-| **2** | Tocá **Agregar**. Con `+` y `−` ajustás la cantidad |
-| **3** | Elegí el **cliente** escribiendo nombre, apellido o DNI |
-| **4** | *(Opcional)* Escribí el código del **cupón** y tocá **Aplicar** |
-| **5** | Apretá `F12` o el botón **COBRAR** |
-
-Al cobrar, el sistema descuenta el stock, marca el cupón como usado y deja el ticket listo para la próxima venta.
-
-- No podés agregar más unidades de las que hay en stock.
-- El total final lo calcula el servidor.
-- Los administradores ven al costado la **caja del día**: cantidad de ventas y recaudación.
-
-### 📦 Productos y stock
-
-Cada producto tiene nombre, marca, precio y stock. Los sellos avisan qué pasa:
-
-| Sello | Significa |
+| Situación habitual | Con Bazar |
 |---|---|
-| 🟥 **REPONER** | Quedan menos de 5 unidades |
-| ⛔ **SIN STOCK** | No queda ninguna |
+| Buscar un precio y calcular el total a mano | Se busca el producto, se presiona **Agregar** y el total se calcula automáticamente |
+| Advertir la falta de un producto cuando el cliente lo solicita | Un sello visible indica qué productos conviene reponer |
+| Conocer lo vendido recién al cierre del día | La caja del día está disponible en pantalla en todo momento |
 
-- La pestaña **Stock bajo** muestra solo lo que falta.
-- El panel **Pedido al proveedor** agrupa esos productos por marca.
-- Cuando llega la mercadería, un administrador toca **Editar** y actualiza el stock.
-- Un producto que ya figura en una venta no se puede borrar.
-
-### 👥 Clientes
-
-Con **Nuevo cliente** cargás nombre, apellido, DNI, teléfono, email y dirección. El DNI no se puede repetir y el teléfono guarda solo números (con `+` opcional adelante).
-
-Podés buscar por nombre, DNI, teléfono o email. Un cliente con ventas registradas no se puede borrar.
-
-### 🎟️ Cupones
-
-Un cupón es un **código** más un **porcentaje de descuento** (mayor a 0 y hasta 100).
-
-1. Tocá **Nuevo cupón** (`F6` para llegar a la pantalla).
-2. Escribí el código: se guarda en mayúsculas y sin espacios (`dia del padre` → `DIADELPADRE`).
-3. Dictáselo al cliente. Sirve **una sola vez**.
-
-Las pestañas separan **Disponibles**, **Usados** y **Todos**. Un cupón asociado a una venta no se puede borrar.
-
-### 🧾 Ventas
-
-En `F7` está el historial, de la más nueva a la más vieja.
-
-- Filtrá por **cliente**, por **fechas** o por ambos.
-- El botón **Hoy** muestra las ventas del día.
-- **Ver** abre el ticket: productos, precios al momento de la venta, cupón y total.
-
-Cambiar el precio de un producto **no modifica** las ventas anteriores.
-
-### 🔐 Administración *(solo ADMIN)*
-
-- **Usuarios:** alta, baja y edición. Contraseña de 8 caracteres como mínimo. Podés habilitar, bloquear o vencer una cuenta. No podés borrar tu propio usuario.
-- **Roles:** agrupan permisos. No se borra un rol asignado a alguien.
-- **Permisos:** no se borra un permiso en uso.
-
-Los cambios de roles se aplican la próxima vez que el usuario inicia sesión.
+Es un sistema funcional y no una maqueta: incluye inicio de sesión, base de datos y despliegue en un servidor.
 
 ---
 
-## ⌨️ Atajos de teclado
+## Un día en el bazar
 
-| Tecla | Acción | Dónde |
-|:-:|---|---|
-| `F1` | Ir al Mostrador | Todo el sistema |
-| `F2` | Buscar producto | Mostrador |
-| `F3` | Ir a Productos | Todo el sistema |
-| `F4` | Ir a Clientes | Todo el sistema |
-| `F6` | Ir a Cupones | Todo el sistema |
-| `F7` | Ir a Ventas | Todo el sistema |
-| `F12` | **Cobrar** | Mostrador |
+El siguiente recorrido muestra el uso del sistema durante una jornada, con capturas de la demo. Los productos, clientes e importes son ejemplos ficticios.
 
-> `F5` queda libre porque recarga la página.
+### 9:00 · Apertura
 
----
+El dueño inicia sesión y abre **Productos**. Los artículos con pocas unidades se marcan con el sello **Reponer**, y el panel lateral arma el **pedido al proveedor**, agrupado por marca.
 
-## 🧑‍💼 ¿Quién puede hacer qué?
+![Productos y stock, con el sello Reponer y el pedido al proveedor](imagenes/Menu%20Productos.png)
 
-| Acción | ADMIN | EMPLEADO |
-|---|:-:|:-:|
-| Vender y ver el historial | ✅ | ✅ |
-| Ver productos | ✅ | ✅ |
-| Crear, editar y borrar productos | ✅ | ❌ |
-| Crear y editar clientes | ✅ | ✅ |
-| Borrar clientes | ✅ | ❌ |
-| Gestionar cupones | ✅ | ✅ |
-| Ver la caja del día | ✅ | ❌ |
-| Corregir o anular ventas *(solo por API)* | ✅ | ❌ |
-| Usuarios, roles y permisos | ✅ | ❌ |
+### 11:30 · Venta con cupón
 
-> [!NOTE]
-> El acceso se decide por **rol** (`ADMIN` o `EMPLEADO`). Los permisos se pueden cargar, pero todavía no restringen nada. Un rol con otro nombre solo puede usar Cupones.
+Se agregan al ticket un termo, una jarra y dos bandejas, se selecciona al cliente por nombre o DNI y se ingresa el código de un cupón de 10 %: el total se actualiza al instante.
+
+![Mostrador con el ticket armado, el cliente elegido y el cupón aplicado](imagenes/Pantalla%20nueva%20venta%20datos%20cargados.png)
+
+Al presionar **Cobrar**, el sistema descuenta el stock y marca el cupón como utilizado, ya que solo puede canjearse una vez. El mostrador queda disponible para la siguiente venta.
+
+![Aviso de venta registrada, con el cliente, el cupón y el total cobrado](imagenes/Pantalla%20Venta%20confirmada.png)
+
+### 20:00 · Cierre
+
+El dueño consulta la cantidad de ventas del día y el total recaudado. Ante un reclamo, localiza la operación en el **historial** y abre el ticket original, con los precios vigentes en esa fecha.
+
+![Historial de ventas con filtros por cliente y por fecha](imagenes/Pantalla%20Registros%20de%20Ventas.png)
 
 ---
 
-## 🏗️ Arquitectura
+## Pantallas
 
-```mermaid
-flowchart LR
-    U([🧑 Navegador]) -->|":80"| N["⚛️ frontend<br/>nginx + React"]
-    N -->|"/api · /auth"| B["☕ backend<br/>Spring Boot :8080"]
-    B -->|JPA| D[("🐬 bazar_db<br/>MySQL 8")]
-```
+| Pantalla | Función |
+|---|---|
+| **Mostrador** | Armar el ticket, aplicar un cupón y cobrar |
+| **Productos y stock** | Catálogo, precios, alertas de reposición y pedido al proveedor |
+| **Clientes** | Registro de clientes: DNI, teléfono, correo y dirección |
+| **Cupones** | Descuentos porcentuales de un solo uso |
+| **Ventas** | Historial filtrable por cliente y por fecha |
+| **Administración** | Alta y baja de usuarios, y asignación de permisos |
 
-- **Autenticación:** JWT sin estado, firmado con HMAC256. Contraseñas con BCrypt.
-- **Back por capas:** `Controller → Service → Repository`, con DTOs y un `Mapper`.
-- **Front por capas:** `api/` (HTTP), `domain/` (lógica pura), `hooks/` (estado), `components/` y `pages/` (vista).
+**Clientes**
 
-```
-Bazar/
-├── BazarV1/              ☕ API REST (Java + Spring Boot)
-├── front/                ⚛️ Interfaz (React + Vite)
-├── .github/workflows/    🤖 CI/CD
-└── docker-compose.yml    🐳 Los tres servicios
-```
+![Pantalla de clientes con un cliente recién cargado](imagenes/Cliente%20Creado.png)
 
-El diseño visual, «La caja de proveedor», está documentado en [`front/DESIGN.md`](front/DESIGN.md).
+**Cupones**
 
----
+![Pantalla de cupones con un cupón disponible](imagenes/Cupon%20Creado.png)
 
-## 🔌 API REST
+**Administración** *(visible solo para el dueño)*
 
-Primero pedí un token:
+Cada usuario tiene uno o más roles y un estado de cuenta (habilitada, bloqueada o vencida).
 
-```bash
-curl -X POST http://localhost/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"TU_CLAVE"}'
-```
+![Edición de un usuario: roles y estado de la cuenta](imagenes/Modificar%20Usuario.png)
 
-Después mandalo en cada pedido: `Authorization: Bearer <token>`.
+Los roles agrupan permisos, que se asignan marcando casillas.
+
+![Edición de un rol: selección de permisos](imagenes/Cargar%20Permisos%20a%20Roles.png)
+
+![Listado de roles con sus permisos ya asignados](imagenes/Menu%20Roles.png)
+
+Cada permiso indica en cuántos roles se utiliza.
+
+![Listado de permisos y los roles que los utilizan](imagenes/Menu%20Permisos.png)
 
 <details>
-<summary><b>📚 Ver todos los endpoints</b></summary>
+<summary><b>Ver más capturas</b></summary>
 
 <br>
 
-Los recursos `products`, `clients`, `sales`, `coupons`, `users`, `roles` y `permissions` comparten esta forma, bajo `/api/v1/{recurso}`:
+**Mostrador**
 
-| Método | Ruta | Acción |
-|---|---|---|
-| `GET` | `/api/v1/{recurso}` | Listar |
-| `GET` | `/api/v1/{recurso}/{id}` | Ver uno |
-| `POST` | `/api/v1/{recurso}/create` | Crear |
-| `PUT` | `/api/v1/{recurso}/{id}` | Editar |
-| `DELETE` | `/api/v1/{recurso}/{id}` | Borrar |
+![Mostrador con el ticket vacío, listo para una venta nueva](imagenes/Inicio%20Proceso%20de%20Venta.png)
 
-Además:
+**Carga de un producto**
 
-| Método | Ruta | Acción |
-|---|---|---|
-| `POST` | `/auth/login` | Iniciar sesión |
-| `GET` | `/api/v1/products/low_stock` | Productos con menos de 5 unidades |
-| `GET` | `/api/v1/products/specificSale/{idVenta}` | Productos de una venta |
-| `GET` | `/api/v1/sales/summary/{AAAA-MM-DD}` | Cantidad y recaudación del día |
-| `GET` | `/api/v1/coupons/unused` | Cupones disponibles |
+![Formulario de nuevo producto, vacío](imagenes/Formulario%20Nuevo%20Producto.png)
 
-Ejemplo de venta (`POST /api/v1/sales/create`); el cupón es opcional:
+![Formulario de nuevo producto completo, con nombre, marca, precio y stock](imagenes/Formulario%20Productos%20cargado.png)
 
-```json
-{
-  "date": "2026-12-01",
-  "client": { "idClientDTO": 1 },
-  "products": [{ "id": 3, "quantity": 2 }],
-  "coupon": { "identifier": "DIADELPADRE" }
-}
-```
+![Aviso de confirmación: el producto se agregó al catálogo](imagenes/Aviso%20Nuevo%20Producto%20Cargado.png)
+
+**Creación de un cupón**
+
+![Formulario de nuevo cupón, con código y porcentaje de descuento](imagenes/Formulario%20Crear%20Cupon.png)
+
+**Administración**
+
+![Listado de usuarios con sus roles y su estado](imagenes/Menu%20Usuarios.png)
+
+![Aviso de confirmación tras guardar los cambios de un rol](imagenes/Roles%20Actualizados.png)
 
 </details>
 
 ---
 
-## 🛠️ Desarrollo local
+## Características destacadas
 
-**Necesitás:** Java 21, Node 22 y un MySQL corriendo (por ejemplo, el de XAMPP).
-
-**Back** → `http://localhost:8080` (Git Bash, Linux o macOS):
-
-```bash
-cd BazarV1
-export DB_URL="jdbc:mysql://localhost:3306/bazarV1?createDatabaseIfNotExist=true"
-export DB_USER=root
-export DB_PASSWORD=                      # vacío si tu root no tiene clave
-export USER_SEC=BAZAR-SEC
-export PRIVATE_SEC_KEY=clave-larga-de-desarrollo
-sh mvnw spring-boot:run
-```
-
-**Front** → `http://localhost:5173`:
-
-```bash
-cd front
-npm install
-npm run dev
-```
-
-Vite reenvía `/api` y `/auth` al back. Si corre en otra dirección: `BACKEND_URL=http://otra-url:8080 npm run dev`.
-
-**Tests** (usan H2 en memoria, no necesitan MySQL):
-
-```bash
-cd BazarV1 && sh mvnw test
-```
-
-### ⚙️ Variables de entorno
-
-| Variable | Para qué | Por defecto |
-|---|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Conexión a MySQL | — |
-| `PRIVATE_SEC_KEY` | Firma de los tokens | — |
-| `USER_SEC` | Emisor de los tokens | — |
-| `ADMIN_USERNAME` | Usuario inicial | `admin` |
-| `ADMIN_PASSWORD` | Clave inicial | `admin` |
-
-> [!WARNING]
-> El usuario inicial se crea **solo si la base no tiene usuarios**. Fuera de Docker, definí `ADMIN_PASSWORD` antes del primer arranque o va a quedar `admin` / `admin`.
-
-Con Docker Compose solo definís las tres del `.env`; el resto ya viene en `docker-compose.yml` y el usuario inicial es `admin`.
+- **Operación rápida.** Las acciones frecuentes tienen atajos de teclado: `F2` para buscar y `F12` para cobrar.
+- **Stock siempre visible.** Los estados «Reponer» y «Sin stock» se identifican a simple vista, y el sistema no permite vender más unidades de las disponibles.
+- **Ventas inalterables.** Una modificación posterior de precios no afecta a las ventas ya registradas, que conservan el importe cobrado.
+- **Cupones de un solo uso.** Una vez canjeado, el cupón queda marcado y no puede reutilizarse.
+- **Búsqueda flexible.** Los clientes se encuentran por nombre, apellido, DNI, teléfono o correo electrónico.
+- **Lenguaje del comercio.** La interfaz utiliza términos cotidianos, como «Cobrar», «Reponer» y «Pedido al proveedor».
+- **Adaptación a dispositivos móviles**, para consultar el stock desde el depósito.
+- **Diseño propio**, inspirado en la caja de cartón y el sello de proveedor.
 
 ---
 
-## 🤖 Despliegue continuo
+## Roles y permisos
 
-Cada push a `main` ejecuta [`deploy.yml`](.github/workflows/deploy.yml):
+El sistema distingue dos perfiles, como en un negocio real: el **dueño** (administrador) y los **empleados**.
+
+| Acción | Dueño | Empleado |
+|---|:-:|:-:|
+| Vender y consultar el historial | Sí | Sí |
+| Cargar y editar clientes | Sí | Sí |
+| Gestionar cupones | Sí | Sí |
+| Modificar precios y stock | Sí | No |
+| Consultar la caja del día | Sí | No |
+| Eliminar clientes y productos | Sí | No |
+| Crear usuarios y asignar permisos | Sí | No |
+
+Cada persona accede con su propio usuario y contraseña. Si alguien deja de trabajar en el local, el dueño puede bloquear su cuenta desde la pantalla de Usuarios.
+
+---
+
+## Detrás de escena
+
+Esta sección describe la construcción del sistema para quienes deseen conocer los detalles técnicos.
 
 ```mermaid
 flowchart LR
-    A["🧪 Compilar<br/>y testear"] --> B["🐳 Publicar imágenes<br/>en GHCR"] --> C["🚀 Deploy por SSH<br/>al VPS"] --> D["💓 Comprobar<br/>que responde"]
+    A(["Navegador"]) --> B["Pantallas<br/>React"]
+    B --> C["Lógica del negocio<br/>Java · Spring Boot"]
+    C --> D[("Base de datos<br/>MySQL")]
 ```
 
-Para usarlo en tu propio servidor:
-
-- **En el VPS:** Docker con Compose, `curl` y la carpeta `/opt/bazar` con su `.env`.
-- **En GitHub (Secrets):** `VPS_HOST`, `VPS_PORT`, `VPS_USER`, `VPS_SSH_KEY` y `VPS_KNOWN_HOSTS`.
-- **En `docker-compose.yml`:** cambiá `ghcr.io/facuolivieri` por tu usuario.
-
----
-
-## 🆘 Problemas frecuentes
-
-| Síntoma | Solución |
+| Tema | Detalle |
 |---|---|
-| El puerto 80 está ocupado | Apagá Apache (XAMPP) u otro servidor web |
-| El build falla al copiar `BazarV1.jar` | Falta compilar: `sh mvnw package` dentro de `BazarV1` |
-| Error 502 apenas arranca | El back todavía está subiendo. Mirá `docker compose logs -f backend` |
-| La clave del `.env` no funciona | `ADMIN_PASSWORD` y `DB_PASSWORD` se aplican solo en el primer arranque |
-| «Tu sesión venció» | Es normal a los 30 minutos: volvé a entrar |
+| **Backend** | API REST en Java 21 y Spring Boot 4, organizada por capas (controladores, servicios y repositorios) |
+| **Frontend** | React 19 con Vite, con la lógica de negocio separada de la presentación |
+| **Seguridad** | Autenticación con tokens JWT que vencen a los 30 minutos, contraseñas cifradas con BCrypt y permisos por rol en cada operación |
+| **Reglas de negocio** | Control de stock, cupones de un solo uso, precios congelados en cada venta y total calculado siempre en el servidor |
+| **Despliegue** | Contenedores Docker orquestados con Docker Compose |
+| **Automatización** | Cada cambio en `main` se compila, se verifica que la aplicación arranque, se publica en GHCR y se despliega por SSH en un VPS, con una comprobación final |
 
-> [!CAUTION]
-> `docker compose down -v` borra el volumen de la base: **se pierden todos los datos**. Usalo solo si querés empezar de cero.
+Para ejecutarlo en un equipo local, ver la [guía técnica](docs/TECNICO.md), que incluye el manual de uso completo, los atajos de teclado y la referencia de la API.
 
 ---
 
-## 🧭 Limitaciones conocidas
+## Próximos pasos
 
-- La configuración incluida sirve por **HTTP**. Antes de exponerlo a internet, poné HTTPS delante.
-- Anular o corregir una venta por API **no ajusta el stock**, y anularla no libera su cupón.
-- Los errores de negocio responden `500`, así que la interfaz puede mostrar un mensaje genérico.
-- Cualquier usuario con sesión puede gestionar cupones.
-
-La lista completa de pendientes está en [`front/TODO.md`](front/TODO.md).
+Mejoras previstas: categorías y códigos de barras, medio de pago en cada venta, ventas a «consumidor final» sin cliente y conexión segura mediante HTTPS. La lista completa figura en [`front/TODO.md`](front/TODO.md).
 
 ---
 
 <div align="center">
 
-Hecho con ☕ y 📦 por [**FacuOlivieri**](https://github.com/FacuOlivieri)
+Desarrollado por [**FacuOlivieri**](https://github.com/FacuOlivieri)
 
 </div>
