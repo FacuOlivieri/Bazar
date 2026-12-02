@@ -124,7 +124,9 @@ public class SaleService implements ISaleService {
         for (SaleDetailDTO productoPasado : listaDeProductosDTO) {
             Optional<Product> productoEnStock = productRepository.findById(productoPasado.getId());
             if (productoEnStock.isPresent() && productoPasado.getQuantity() > productoEnStock.get().getStock()) {
-                throw new NotEnoughStock("No alcanza el stock de " + productoEnStock.get().getName() + ": quedan " + productoEnStock.get().getStock());
+                Product p = productoEnStock.get();
+                throw new NotEnoughStock("No hay stock suficiente de " + p.getName()
+                        + ": pediste " + productoPasado.getQuantity() + ", quedan " + p.getStock());
             }
         }
     }

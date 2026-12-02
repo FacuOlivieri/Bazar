@@ -1,5 +1,21 @@
+# Notas personales del deploy
+Cambios para produccion.md
+
 # Secretos
 .env
+.env.*
+!.env.example
+
+# Editor / herramientas locales
+.idea/
+.vscode/
+.atl/
+front/.impeccable/
+
+# SO / logs
+.DS_Store
+Thumbs.db
+*.log
 
 # Notas personales del deploy
 Cambios para produccion.md
